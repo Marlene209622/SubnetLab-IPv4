@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubnetLab | Calculadora IPv4</title>
+
+<style>
+:root {
+    --bg: #0c0f14;
+    --surface: #151a22;
+    --surface-2: #0f1319;
+    --border: #2a3342;
+    --text: #f3f5f8;
+    --muted: #9aa5b4;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+    --accent-ink: #1a1103;
+    --ok: #34d399;
+    --error: #fb7185;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #1b1824 0%, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+header {
+    padding: 30px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #171c26 0%, var(--surface) 100%);
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    color: var(--accent);
+    margin: 0 0 8px;
+    letter-spacing: 0.4px;
+}
+
+header p {
+    color: var(--muted);
+    margin: 0;
+}
+
+main {
+    max-width: 950px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+
+h2 {
+    color: var(--accent);
+    margin-top: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #e2e8f0;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+}
+
+input:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+}
+
+button {
+    padding: 13px 19px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: bold;
+    cursor: pointer;
+    margin: 18px 8px 0 0;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.secondary {
+    background: #232b38;
+    color: var(--text);
+    border: 1px solid #384457;
+}
+
+.secondary:hover {
+    background: #2d3849;
+}
+
+.error {
+    color: var(--error);
+    margin-top: 15px;
+    min-height: 20px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.result {
+    background: var(--surface-2);
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid #222a36;
+    border-left: 4px solid var(--ok);
+    overflow-wrap: anywhere;
+}
+
+.result small {
+    color: var(--muted);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.result strong {
+    font-size: 16px;
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 36px;
+}
+
+@media (max-width: 600px) {
+    .form-grid, .results {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SubnetLab IPv4</h1>
+    <p>Calculadora inteligente de subredes y direcciones IP</p>
+</header>
+
+<main>
+
+<section class="panel">
+    <h2>Calculadora de subredes</h2>
+    <p>Introduce una dirección IPv4 y su prefijo CIDR.</p>
+
+    <div class="form-grid">
+        <div>
+            <label for="ip">Dirección IPv4</label>
+            <input id="ip" type="text" value="192.168.1.10"
+                   placeholder="Ejemplo: 192.168.1.10">
+        </div>
+
+        <div>
+            <label for="cidr">Prefijo CIDR</label>
+            <input id="cidr" type="number" min="0" max="32"
+                   value="24" placeholder="Ejemplo: 24">
+        </div>
+    </div>
+
+    <button onclick="calcular()">Calcular subred</button>
+    <button class="secondary" onclick="ejemplo()">Cargar ejemplo</button>
+    <button class="secondary" onclick="limpiar()">Limpiar</button>
+
+    <p id="mensaje" class="error"></p>
+</section>
+
+<section class="panel">
+    <h2>Resultados del cálculo</h2>
+
+    <div class="results" id="resultados">
+        <p>Introduce los datos y presiona "Calcular subred".</p>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>¿Qué es CIDR?</h2>
+    <p>
+      CIDR (Classless Inter-Domain Routing) es un método que
+      permite representar redes IPv4 mediante un prefijo.
+      Por ejemplo, /24 indica que 24 bits pertenecen a la red.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    <p>SubnetLab IPv4 | Proyecto de Cloud Computing</p>
+    <p>Desarrollado por: Marlene Arteaga, Luis Flores</p>
+    <p>Facultad de Ciencias Informáticas</p>
+</footer>
+
+<script>
+function ipToNumber(ip) {
+    const parts = ip.split(".");
+    if (parts.length !== 4) return null;
+
+    let number = 0;
+    for (const part of parts) {
+        if (!/^\d+$/.test(part)) return null;
+        const value = Number(part);
+        if (value < 0 || value > 255) return null;
+        number = (number * 256) + value;
+    }
+    return number;
+}
+
+function numberToIp(number) {
+    return [
+        Math.floor(number / 16777216) % 256,
+        Math.floor(number / 65536) % 256,
+        Math.floor(number / 256) % 256,
+        number % 256
+    ].join(".");
+}
+
+function calcular() {
+    const ip = document.getElementById("ip").value.trim();
+    const cidrText = document.getElementById("cidr").value;
+    const mensaje = document.getElementById("mensaje");
+    const resultados = document.getElementById("resultados");
+
+    mensaje.textContent = "";
+
+    const ipNumber = ipToNumber(ip);
+    const cidr = Number(cidrText);
+
+    if (ipNumber === null) {
+        mensaje.textContent = "Error: introduce una dirección IPv4 válida.";
+        resultados.innerHTML = "";
+        return;
+    }
+
+    if (cidrText === "" || !Number.isInteger(cidr) || cidr < 0 || cidr > 32) {
+        mensaje.textContent = "Error: el prefijo CIDR debe estar entre 0 y 32.";
+        resultados.innerHTML = "";
+        return;
+    }
+
+    const blockSize = 2 ** (32 - cidr);
+    const total = blockSize;
+    const mask = cidr === 0 ? 0 : (0x100000000 - blockSize) >>> 0;
+
+    const network = Math.floor(ipNumber / blockSize) * blockSize;
+    const broadcast = network + blockSize - 1;
+    const wildcard = (blockSize - 1) >>> 0;
+
+    let firstHost = "No disponible";
+    let lastHost = "No disponible";
+    let usable = 0;
+
+    if (cidr <= 30) {
+        firstHost = numberToIp(network + 1);
+        lastHost = numberToIp(broadcast - 1);
+        usable = total - 2;
+    } else if (cidr === 31) {
+        firstHost = numberToIp(network);
+        lastHost = numberToIp(broadcast);
+        usable = 2;
+    } else {
+        firstHost = numberToIp(network);
+        lastHost = numberToIp(network);
+        usable = 1;
+    }
+
+    const items = [
+        ["Dirección IP", ip],
+        ["Prefijo CIDR", "/" + cidr],
+        ["Dirección de red", numberToIp(network)],
+        ["Máscara de subred", numberToIp(mask)],
+        ["Dirección broadcast", numberToIp(broadcast)],
+        ["Wildcard", numberToIp(wildcard)],
+        ["Primer host", firstHost],
+        ["Último host", lastHost],
+        ["Total de direcciones", total.toLocaleString("es-ES")],
+        ["Hosts utilizables", usable.toLocaleString("es-ES")]
+    ];
+
+    resultados.innerHTML = items.map(item => `
+        <div class="result">
+            <small>${item[0]}</small>
+            <strong>${item[1]}</strong>
+        </div>
+    `).join("");
+}
+
+function ejemplo() {
+    document.getElementById("ip").value = "192.168.10.25";
+    document.getElementById("cidr").value = "26";
+    calcular();
+}
+
+function limpiar() {
+    document.getElementById("ip").value = "";
+    document.getElementById("cidr").value = "";
+    document.getElementById("mensaje").textContent = "";
+    document.getElementById("resultados").innerHTML =
+        '<p>Introduce los datos y presiona "Calcular subred".</p>';
+}
+</script>
+
+</body>
+</html>
